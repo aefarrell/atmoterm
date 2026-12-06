@@ -1,13 +1,14 @@
-from atmotube import AtmotubeProBLEScanResponse, AtmotubeProBLEAdvertising
-from rich.text import Text
+import collections
 from statistics import mean
+
+import plotext as plt
+from atmotube import AtmotubeProBLEAdvertising, AtmotubeProBLEScanResponse
+from rich.text import Text
 from textual.app import ComposeResult
-from textual.containers import Container, Horizontal, Vertical
+from textual.containers import Horizontal, Vertical
 from textual.widget import Widget
 from textual.widgets import Digits, Label, Static
 
-import collections
-import plotext as plt
 
 class BlinkyLight(Static):
     DEFAULT_CSS = """
@@ -52,18 +53,12 @@ class PMPanel(Widget):
         height: 100%;
         content-align: left top;
     }
-
-    PMPanel Text{
-        width: 95%;
-        height: 100%;
-        content-align: left middle;
-    }
     """
-    pm_labels = ["PM 1", "PM 2.5", "PM 10"]
-    pm_values = [0.0, 0.0, 0.0]
 
     def __init__(self, id: str, max_pm: float, window: int = 10) -> None:
         super().__init__(id=id)
+        self.pm_labels = ["PM 1", "PM 2.5", "PM 10"]
+        self.pm_values = [0.0, 0.0, 0.0]
         self.max_pm = max_pm
         self.pm1_data = collections.deque(maxlen=window)
         self.pm25_data = collections.deque(maxlen=window)
@@ -90,13 +85,16 @@ class PMPanel(Widget):
             self.pm10_data.appendleft(packet.pm10)
 
         self.pm_values = [mean(self.pm1_data), mean(self.pm25_data), mean(self.pm10_data)]
-        self.query_one("#pm_blinker").blink_light()
+        self._blink_light()
         self._update_plot()
 
     def _update_plot(self) -> None:
         plt.clf()
         plt.simple_bar(self.pm_labels, self.pm_values, width=0.8*self.size.width)
         self.query_one("#pm_bars").update(Text.from_ansi(plt.build()))
+
+    def _blink_light(self) -> None:
+        self.query_one("#pm_blinker").blink_light()
 
 class RollingDigit(Widget):
     DEFAULT_CSS = """

@@ -1,18 +1,15 @@
+import asyncio
+
+import pyfiglet
 from atmotube import AtmotubeProBLEAdvertising, AtmotubeProBLEScanResponse
 from rich.text import Text
 from textual.app import App, ComposeResult
-from textual.color import Gradient
-from textual.containers import Vertical, Horizontal, Center
-from textual.widget import Widget
-from textual.widgets import Header, Footer, Label, ProgressBar, Static
-from textual.reactive import reactive
+from textual.containers import Vertical
+from textual.widgets import Footer, Header, Label
 
 from .device import collect_data
-from .widgets import AmbientPanel, PMPanel, BlinkyLight
+from .widgets import AmbientPanel, PMPanel
 
-import asyncio
-import logging
-import pyfiglet
 
 class AtmoApp(App):
     """App to display what the Atmotube Pro is measuring"""
@@ -71,5 +68,5 @@ class AtmoApp(App):
                 case AtmotubeProBLEAdvertising():
                     amb_panel.update_data(packet)
                 case _:
-                    logging.info("Something else")
+                    pass
             self.q.task_done()

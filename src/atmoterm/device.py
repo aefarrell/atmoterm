@@ -1,15 +1,18 @@
-from asyncio import Queue, Event
-from atmotube import (AtmotubeBLEPacket,
-                      AtmotubeProBLEAdvertising,
-                      AtmotubeProBLEScanResponse,
-                      ble_callback_wrapper)
-from atmotube.ble import AtmotubeProBLE_CONSTS
-from bleak import BleakScanner
-from bleak.assigned_numbers import AdvertisementDataType
-from bleak.args.bluez import OrPattern, BlueZScannerArgs
-
 import asyncio
 import logging
+from asyncio import Event, Queue
+from collections.abc import Callable
+
+from atmotube import (
+    AtmotubeProBLEAdvertising,
+    AtmotubeProBLEScanResponse,
+    ble_callback_wrapper,
+)
+from atmotube.ble import AtmotubeProBLE_CONSTS
+from bleak import BleakScanner
+from bleak.args.bluez import BlueZScannerArgs, OrPattern
+from bleak.assigned_numbers import AdvertisementDataType
+
 
 async def collect_data(queue: Queue, stop_event: Event, mode: str = "active") -> None:
     async def queue_cb(device, packet) -> None:
@@ -27,22 +30,26 @@ async def collect_data(queue: Queue, stop_event: Event, mode: str = "active") ->
         await stop_event.wait()
 
 
-async def process_queue(queue: Queue) -> None:
-    while True:
-        packet = await queue.get()
-        match packet:
-            case AtmotubeProBLEAdvertising():
-                logging.info(f"Advertising Packet - {str(packet)}")
-            case AtmotubeProBLEScanResponse():
-                logging.info(f"Scan Response Packet - {str(packet)}")
-            case _:
-                logging.info("Unknown packet type")
-        queue.task_done()
+def process_queue_factory(logger: logging.Logger) -> Callable:
+    async def process_queue(queue: Queue) -> None:
+        while True:
+            packet = await queue.get()
+            match packet:
+                case AtmotubeProBLEAdvertising():
+                    logger.info(f"Advertising Packet - {packet!s}")
+                case AtmotubeProBLEScanResponse():
+                    logger.info(f"Scan Response Packet - {packet!s}")
+                case _:
+                    logger.info("Unknown packet type")
+            queue.task_done()
+
+    return process_queue
 
 
-async def main(collection_time: int) -> None:
+async def main(logger: logging.Logger, collection_time: int) -> None:
     queue = Queue()
     stop_event = Event()
+    process_queue = process_queue_factory(logger)
     collector = asyncio.create_task(collect_data(queue,stop_event))
     processor = asyncio.create_task(process_queue(queue))
     await asyncio.sleep(collection_time)
@@ -54,4 +61,6 @@ async def main(collection_time: int) -> None:
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
-    asyncio.run(main(10))
+    logger = logging.getLogger("AtmoTermLogger")
+    logger.setLevel(logging.INFO)
+    asyncio.run(main(logger, 10))

@@ -59,6 +59,7 @@ def test_pm_panel_averages_data_within_rolling_window(
 ) -> None:
     panel = PMPanel("pm", max_pm=100, window=2)
     monkeypatch.setattr(panel, "_update_plot", lambda: None)
+    monkeypatch.setattr(panel, "_blink_light", lambda: None)
 
     for value in (1, 3, 9):
         panel.update_data(

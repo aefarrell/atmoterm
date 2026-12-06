@@ -38,7 +38,7 @@ def test_banner_and_panels_fit_and_center(monkeypatch) -> None:
                     ambient.region.y + ambient.size.height
                 )
 
-            plot_lines = pm.render().plain.splitlines()
+            plot_lines = app.query_one("#pm_bars").render().plain.splitlines()
             assert len(plot_lines) <= pm.size.height
             assert all(len(line) <= pm.size.width for line in plot_lines)
 
