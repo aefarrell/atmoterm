@@ -1,0 +1,35 @@
+[project]
+name = "atmoterm"
+version = "0.1.0"
+description = "A little terminal utility for monitoring air quality using available Atmotube Pro devices."
+authors = [
+    {name = "allan",email = "75338859+aefarrell@users.noreply.github.com"}
+]
+readme = "README.md"
+requires-python = ">=3.14,<4.0"
+dependencies = [
+    "pymotube @ https://github.com/aefarrell/PymoTube/archive/refs/tags/v0.1.0.tar.gz",
+    "textual (>=7.4.0,<8.0.0)",
+    "rich (>=14.3.1,<15.0.0)",
+    "plotext (>=5.3.2,<6.0.0)",
+    "pyfiglet (>=1.0.4,<2.0.0)"
+]
+
+[project.scripts]
+atmoterm = "atmoterm.cli:main"
+
+[tool.poetry]
+packages = [{include = "atmoterm", from = "src"}]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+test = [
+    "pytest (>=9.2.0,<10.0.0)",
+    "pytest-cov (>=7.1.0,<8.0.0)"
+]
+dev = [
+    "ruff (>=0.17.6,<0.18.0)"
+]
