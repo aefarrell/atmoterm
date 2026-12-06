@@ -1,5 +1,11 @@
 # AtmoTerm
 
+[![CI](https://github.com/aefarrell/atmoterm/actions/workflows/ci.yml/badge.svg)](https://github.com/aefarrell/atmoterm/actions/workflows/ci.yml)
+[![Codecov](https://codecov.io/gh/aefarrell/atmoterm/branch/main/graph/badge.svg)](https://codecov.io/gh/aefarrell/atmoterm)
+[![License: MIT](https://img.shields.io/github/license/aefarrell/atmoterm)](https://github.com/aefarrell/atmoterm/blob/main/LICENSE)
+
+![Screenshot of AtmoTerm](screenshot.svg)
+
 AtmoTerm is a terminal interface for monitoring ambient air-quality readings
 from a nearby Atmotube Pro. It listens for the device's Bluetooth Low Energy
 advertisements and scan responses, then displays the measurements as they
