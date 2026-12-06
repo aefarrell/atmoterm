@@ -8,7 +8,7 @@ from textual.widgets import Header, Footer, Label, ProgressBar, Static
 from textual.reactive import reactive
 
 from .device import collect_data
-from .widgets import AmbientPanel, PMPanel
+from .widgets import AmbientPanel, PMPanel, BlinkyLight
 
 import asyncio
 import logging
@@ -35,7 +35,7 @@ class AtmoApp(App):
             title.styles.width = title_width
             title.styles.text_align = "center"
             yield title
-
+            
             ambient_panel = AmbientPanel("amb_panel")
             ambient_panel.styles.width = title_width
             yield ambient_panel
@@ -43,6 +43,7 @@ class AtmoApp(App):
             pm_panel = PMPanel("pm_panel", 10, 10)
             pm_panel.styles.width = title_width
             yield pm_panel
+
         yield Footer()
 
     def on_mount(self) -> None:

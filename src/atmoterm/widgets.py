@@ -9,11 +9,54 @@ from textual.widgets import Digits, Label, Static
 import collections
 import plotext as plt
 
-class PMPanel(Static):
+class BlinkyLight(Static):
+    DEFAULT_CSS = """
+    BlinkyLight {
+        height: 5;
+        width: 1;
+        color: green;
+        content-align: center middle;
+        padding-top: 1;
+    }
+    """
+
+    def __init__(self, id: str, opacity: float = 0.1, duration: float = 5.0) -> None:
+        super().__init__("●", id=id)
+        self._opacity = opacity
+        self._duration = duration
+
+    def on_mount(self) -> None:
+        self.styles.opacity = self._opacity
+
+    def blink_light(self) -> None:
+        # blink to show that data was just refreshed
+        self.styles.animate(
+            "opacity",
+            value=1.0,
+            duration=0.05,
+            on_complete=lambda: self.styles.animate("opacity", 
+                value=self._opacity, duration=self._duration
+            ),
+        )
+
+class PMPanel(Widget):
     DEFAULT_CSS = """
     PMPanel{
+        layout: horizontal;
         width: 1fr;
         height: 2fr;
+    }
+
+    PMPanel BlinkyLight{
+        width: 5%;
+        height: 100%;
+        content-align: left top;
+    }
+
+    PMPanel Text{
+        width: 95%;
+        height: 100%;
+        content-align: left middle;
     }
     """
     pm_labels = ["PM 1", "PM 2.5", "PM 10"]
@@ -26,6 +69,10 @@ class PMPanel(Static):
         self.pm25_data = collections.deque(maxlen=window)
         self.pm10_data = collections.deque(maxlen=window)
 
+    def compose(self) -> ComposeResult:
+        yield BlinkyLight("pm_blinker")
+        yield Static(id="pm_bars")
+
     def on_show(self) -> None:
         self._update_plot()
 
@@ -33,16 +80,23 @@ class PMPanel(Static):
         self._update_plot()
 
     def update_data(self, packet: AtmotubeProBLEScanResponse) -> None:
-        self.pm1_data.appendleft(packet.pm1)
-        self.pm25_data.appendleft(packet.pm2_5)
-        self.pm10_data.appendleft(packet.pm10)
+        if packet.pm1 is not None:
+            self.pm1_data.appendleft(packet.pm1)
+
+        if packet.pm2_5 is not None:
+            self.pm25_data.appendleft(packet.pm2_5)
+
+        if packet.pm10 is not None:
+            self.pm10_data.appendleft(packet.pm10)
+
         self.pm_values = [mean(self.pm1_data), mean(self.pm25_data), mean(self.pm10_data)]
+        self.query_one("#pm_blinker").blink_light()
         self._update_plot()
 
     def _update_plot(self) -> None:
         plt.clf()
         plt.simple_bar(self.pm_labels, self.pm_values, width=0.8*self.size.width)
-        self.update(Text.from_ansi(plt.build()))
+        self.query_one("#pm_bars").update(Text.from_ansi(plt.build()))
 
 class RollingDigit(Widget):
     DEFAULT_CSS = """
@@ -96,6 +150,7 @@ class AmbientPanel(Widget):
 
     def compose(self) -> ComposeResult:
         with Horizontal():
+            yield BlinkyLight("blinker")
             with Vertical():
                 yield RollingDigit("temp", "°C", window=self._data_window)
                 yield RollingDigit("press", "mbar", window=self._data_window)
@@ -108,3 +163,4 @@ class AmbientPanel(Widget):
         self.query_one("#press").update_data(packet.pressure)
         self.query_one("#humid").update_data(packet.humidity)
         self.query_one("#tvoc").update_data(packet.tvoc)
+        self.query_one("#blinker").blink_light()
