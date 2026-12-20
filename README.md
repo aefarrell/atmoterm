@@ -15,42 +15,42 @@ arrive.
 
 - **Ambient readings:** temperature (`°C`), pressure (`mbar`), humidity (`%`),
   and TVOC (`ppb`).
-- **Particulate matter:** PM1, PM2.5, and PM10 in a bar chart.
+- **Particulate matter:** PM1, PM2.5, and PM10 in a bar chart (`ug/m^3`)
 - **Rolling averages:** each displayed value is averaged over its most recent
   10 readings (or fewer when fewer than 10 have arrived).
+- **Blinky lights:** two green circles light up and slowly fade to indicate 
+  that a packet has arrived. The *ambient readings* and *particulate matter*
+  values are broadcast using different packets and they do not necessarily
+  update in sync with one another.
 
 ## Requirements
 
 - Linux with Bluetooth LE and BlueZ available. Device scanning uses Bleak's
   BlueZ backend.
 - Python 3.14 or newer
-- pipx for a standalone `atmoterm` command, or Poetry 2.x to run from the
-  project checkout.
 - An Atmotube Pro powered on and nearby. The device must be discoverable under
   the Bluetooth name `ATMOTUBE`.
 
 ## Install as a command
 
-Install pipx using your operating system's package manager, then run these
-commands from the project directory:
+Download the release you want and install using pip
 
 ```shell
-pipx install --python python3.14 .
-pipx ensurepath
+pip install atmoterm-x.y.z.tar.gz
 ```
 
-Open a new shell if pipx updated your `PATH`. You can then launch AtmoTerm from
-any directory:
+Then you can run from any shell
 
 ```shell
 atmoterm
 ```
 
-The interface updates as readings arrive. Press **Ctrl+C** to exit.
+The interface updates as readings arrive. Press **Ctrl+q** to exit.
 
 ## Run from the project checkout
 
-To run without installing a standalone command:
+To run without installing a standalone command, clone the repo
+and use poetry to install and run atmoterm.
 
 ```shell
 poetry install
